@@ -1,0 +1,110 @@
+/* FreeCell: only what's particular to this app.
+   The frame and colors come from Playset (playset.css). */
+
+.ps-turn { margin: 0 0 var(--ps-space-3); }
+[hidden] { display: none !important; }
+
+/* ---------- the table ---------- */
+
+.table { container-type: inline-size; margin: 0 auto; max-width: 720px; }
+
+/* Everything on it is placed by its column and how far down that column it is. */
+.board {
+  --gap: 3px;
+  --w: calc((100cqw - 9 * var(--gap)) / 8);
+  --h: calc(var(--w) * 1.36);
+  --step: calc(var(--h) * 0.3);
+  background: #2f6b52;
+  border-radius: 12px;
+  height: calc(var(--h) * 2 + var(--step) * 11 + var(--gap) * 5);
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+@media (min-width: 600px) { .board { --gap: 8px; } }
+
+.card, .place {
+  border-radius: calc(var(--w) * 0.1);
+  height: var(--h);
+  left: calc(var(--gap) + var(--x) * (var(--w) + var(--gap)));
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  position: absolute;
+  top: calc(var(--gap) + var(--y) * (var(--h) + var(--gap) * 3) + var(--strip, 0) * var(--step));
+  transition: none;
+  width: var(--w);
+}
+.place {
+  background: rgb(0 0 0 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  box-shadow: none;
+  color: rgb(255 255 255 / 0.6);
+  font-size: calc(var(--w) * 0.5);
+}
+.place:hover, .place:active { background: rgb(0 0 0 / 0.2); }
+.place:disabled { opacity: 1; }
+
+.card {
+  background: #fffdf8;
+  border: 1px solid #b9b3a6;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  color: #1c1c1c;
+  cursor: default;
+  font-weight: 700;
+  line-height: 1;
+}
+.card:hover, .card:active { background: #fffdf8; transform: none; }
+.card.red { color: #bf1d2c; }
+.card.free { cursor: grab; touch-action: none; }
+.card.free:hover { background: #fff6dc; }
+.corner {
+  align-items: baseline;
+  display: flex;
+  font-size: calc(var(--w) * 0.36);
+  gap: 1px;
+  left: calc(var(--w) * 0.07);
+  letter-spacing: -0.04em;
+  position: absolute;
+  top: calc(var(--w) * 0.06);
+}
+.corner i { font-size: 0.86em; font-style: normal; }
+.big { bottom: calc(var(--w) * 0.06); font-size: calc(var(--w) * 0.6); left: 0; position: absolute; right: 0; text-align: center; }
+
+.card.held { box-shadow: 0 8px 18px rgb(0 0 0 / 0.4); cursor: grabbing; z-index: 200 !important; }
+.card.picked { background: #ffe9a8; }
+.card.best { box-shadow: inset 0 0 0 2px #2f6fa3, 0 1px 2px rgb(0 0 0 / 0.25); }
+.card.goal, .place.goal { outline: 2px dashed #9fd0f5; outline-offset: -1px; }
+.card.goal { outline-color: #2f6fa3; }
+.card.can { box-shadow: inset 0 0 0 2px #b27a00; cursor: pointer; }
+.place.can { background: rgb(255 233 168 / 0.35); border-color: #ffe9a8; }
+.card:focus-visible, .place:focus-visible { outline: 3px solid #ffd34d; outline-offset: 0; }
+
+/* ---------- the buttons ---------- */
+
+#best { min-width: 180px; }
+.autoplay { align-items: center; display: inline-flex; gap: 6px; }
+.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
+.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
+#tools > .ps-row { flex-wrap: nowrap; }
+#tools > .ps-row > button { white-space: nowrap; }
+
+.number-row { align-items: center; display: flex; gap: 10px; min-height: 48px; padding: 0 12px; }
+.number-row label { display: block; flex: none; min-height: 0; padding: 0; }
+.number-row input { flex: 1 1 0; min-width: 0; width: 60px; }
+.number-row .ps-btn--link { white-space: nowrap; }
+
+/* ---------- putting in your own deal ---------- */
+
+.pad { display: grid; gap: 4px; margin-top: var(--ps-space-3); grid-template-columns: repeat(7, 1fr); }
+.pad button { background: #fffdf8; border: 1px solid #b9b3a6; box-shadow: none; color: #1c1c1c; font-weight: 700; min-height: 36px; min-width: 0; padding: 0; }
+.pad button.red { color: #bf1d2c; }
+.pad button:disabled { opacity: 0.25; }
+@media (min-width: 600px) { .pad { grid-template-columns: repeat(13, 1fr); } }
+
+/* Larger screens: the cards get most of the room, and the buttons sit beside them. */
+@media (min-width: 960px) {
+  .ps-container.ps-panes { --ps-pane-1: 720px; }
+  .pad { grid-template-columns: repeat(7, 1fr); }
+  .side { padding-top: 44px; }
+}
