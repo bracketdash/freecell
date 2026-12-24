@@ -70,9 +70,8 @@
     if (way) { path = way; stuck = ""; } else think();
     const time = render({ flights, origin });
     if (F.won(now)) {
-      auto.stop();
       celebrate(time);
-      if (again) nextDeal(time + 3600);
+      if (again && !auto.on) { ready = performance.now() + time + 100; auto.start(); } // Auto deals the next one
     }
     return time;
   }
@@ -95,35 +94,38 @@
     return play(path.slice(0, n), path.slice(n));
   }
 
-  const auto = Autoplay($("auto"), {
+  let ready = 0; // when the cards have settled, and Auto may go on
+  const nextDeal = () => { ready = performance.now() + deal(newGame(randomNumber())) + 250; };
+  const auto = Playset.autoplay($("auto"), {
     rate,
     step() {
+      const left = ready - performance.now();
+      if (left > 0) return left * rate();
       if (entering || F.won(game.now)) return undefined;
       if (search) return 60;
       if (!path) return undefined;
       return best() * rate() + 170; // (the time it takes comes back at the speed it plays)
     },
+    again: () => again && !entering && F.won(game.now),
+    restart: nextDeal,
+    pause: 3600,
     onChange(on) {
-      clearTimeout(dealing);
-      if (on && F.won(game.now)) return nextDeal(0);
+      if (on && F.won(game.now)) {
+        if (performance.now() >= ready) nextDeal();
+        return;
+      }
       picked = null;
       render();
     },
   });
 
-  let dealing = 0;
-  function nextDeal(ms) {
-    clearTimeout(dealing);
-    dealing = setTimeout(() => {
-      if (document.querySelector("dialog[open]")) return nextDeal(500);
-      const time = start(newGame(randomNumber()));
-      dealing = setTimeout(auto.start, time + 250);
-    }, ms);
+  /** A deal of the player's choosing. */
+  function start(next) {
+    auto.stop();
+    return deal(next);
   }
 
-  function start(next) {
-    clearTimeout(dealing);
-    auto.stop();
+  function deal(next) {
     entering = picked = null;
     game = next;
     history = Playset.store.history(400);
@@ -409,7 +411,6 @@
   $("best").addEventListener("click", best);
   $("undo").addEventListener("click", () => {
     if (!history.canUndo()) return;
-    clearTimeout(dealing);
     auto.stop();
     game = history.undo();
     picked = null;
@@ -419,7 +420,7 @@
     render();
   });
   $("restart").addEventListener("click", () => start({ ...game, now: game.start, moves: 0 }));
-  $("new").addEventListener("click", () => { if (auto.on) nextDeal(0); else start(newGame(randomNumber())); });
+  $("new").addEventListener("click", () => { const on = auto.on; auto.stop(); nextDeal(); if (on) auto.start(); });
   const goTo = () => {
     const n = Math.floor(+$("number").value);
     if (n >= 1 && n <= 9999999 && n !== game.number) start(newGame(n));
@@ -436,7 +437,6 @@
   }
   $("enter").addEventListener("click", () => {
     auto.stop();
-    clearTimeout(dealing);
     entering = [];
     picked = null;
     render();

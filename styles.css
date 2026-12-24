@@ -83,9 +83,6 @@
 /* ---------- the buttons ---------- */
 
 #best { min-width: 180px; }
-.autoplay { align-items: center; display: inline-flex; gap: 6px; }
-.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
-.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
 #tools > .ps-row { flex-wrap: nowrap; }
 #tools > .ps-row > button { white-space: nowrap; }
 
