@@ -105,6 +105,9 @@
 /* Larger screens: the cards get most of the room, and the buttons sit beside them. */
 @media (min-width: 960px) {
   .ps-container.ps-panes { --ps-pane-1: 720px; }
+  /* As wide as the height allows: the table is about 0.9 as tall as it's wide.
+     Playset scales the page up on big screens, so the window's height is divided by that. */
+  .table { max-width: min(720px, max(420px, (100dvh / var(--ps-zoom) - 176px) * 1.11 + 27px)); }
   .pad { grid-template-columns: repeat(7, 1fr); }
   .side { padding-top: 44px; }
 }
