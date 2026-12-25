@@ -4,7 +4,7 @@ The card game, with a solver at your side. It shows the best move, says whether 
 
 1. Go here: https://bracketdash.github.io/freecell/
 2. Drag a card, or tap it and then where it goes. Tap it twice to send it to the best place it can go. Cards go home by themselves once nothing else could need them.
-3. The blue button makes the best move, which is also marked on the cards. The line under them says how many moves a win would take from where you are, or that it can't find one, so you know when to Undo.
+3. The blue button makes the best move, which is also marked on the cards. The line under them says how many moves a win would take from where you are, or that it can't find one, so you know when to Undo. Turn off **Show hints** to play without any of that.
 4. Tap **Auto** to watch it play. The arrow at the top right makes it go faster. Turn on **Deal another after a win** and it keeps going, one deal after the next.
 5. Deals have numbers, the same ones Windows made famous: type one into **Deal number** to play it. Playing somewhere else? **Enter your own** takes the cards as they were dealt, row by row.
 

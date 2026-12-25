@@ -22,13 +22,14 @@
   let game = normalize(saved.game) || newGame(randomNumber());
   let history = Playset.store.history(400, saved.history, normalize);
   let again = saved.again === true;  // deal another when it's won
+  let hints = saved.hints !== false; // show the best move
   let entering = null;               // your own deal, so far: a list of cards
   let picked = null;                 // { from, n }
   let path = null;                   // the moves that win from here, or null while it's being worked out
   let search = null, stuck = "";     // the search going on; "no" (there's no way) or "unsure" when it found nothing
 
   function save() {
-    Playset.store.write(STORAGE_KEY, { game, history: history.list, again }, { shrink: () => history.halve() });
+    Playset.store.write(STORAGE_KEY, { game, history: history.list, again, hints }, { shrink: () => history.halve() });
   }
 
   /* ---------- the way to win ---------- */
@@ -256,7 +257,7 @@
 
   /** Ring the card to move, and where it goes. */
   function markBest(state) {
-    const move = !entering && !picked && !auto?.on && path && path[0];
+    const move = hints && !entering && !picked && !auto?.on && path && path[0];
     const target = move ? (move.to === HOME ? HOME + F.suit(F.top(state, move.from)) : move.to) : -1;
     CARDS.forEach((el, c) => {
       const w = where[c];
@@ -289,16 +290,19 @@
     $("status").textContent = over ? `Won in ${game.moves} moves!` : game.number ? `Deal ${game.number}` : "Your own deal";
     const left = path ? path.length : 0;
     $("hint").textContent = over ? "Every card is home."
+      : !hints && !auto?.on ? (game.moves ? `${game.moves} ${game.moves === 1 ? "move" : "moves"} so far.` : "Every suit goes home, from the ace up to the king.")
       : stuck === "no" ? "There's no way to win from here. Undo to go back."
         : stuck ? (game.moves ? "I can't find a way to win from here. Try Undo." : "I can't find a way to win this one. A few deals have none.")
           : !path ? "Working it out…"
             : `${game.moves ? `${game.moves} ${game.moves === 1 ? "move" : "moves"} made. ` : ""}It can be won in ${left} ${game.moves ? "more" : "moves"}.`;
+    $("best").hidden = !hints;
     $("best").disabled = !move || !!auto?.on;
     $("best").textContent = over ? "Done" : move ? moveText(state, move) : stuck ? "No way found" : "Thinking…";
     $("undo").disabled = !history.canUndo();
     $("restart").disabled = !game.moves;
     if (document.activeElement !== $("number")) $("number").value = game.number || "";
     $("again").checked = again;
+    $("hints").checked = hints;
   }
 
   /* ---------- playing by hand ---------- */
@@ -324,7 +328,7 @@
   function sendAway() {
     const { from, n } = picked, state = game.now;
     const tries = [HOME], cell = state.cells.indexOf(-1), empty = state.cols.indexOf("");
-    if (path && path[0] && path[0].from === from && path[0].n === n) tries.push(path[0].to);
+    if (hints && path && path[0] && path[0].from === from && path[0].n === n) tries.push(path[0].to);
     state.cols.forEach((col, k) => { if (col) tries.push(k); });
     if (from < CELL && cell >= 0) tries.push(CELL + cell);
     if (empty >= 0) tries.push(empty);
@@ -429,6 +433,7 @@
   $("number").addEventListener("change", goTo);
   $("number").addEventListener("keydown", (e) => { if (e.key === "Enter") $("number").blur(); });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
+  $("hints").addEventListener("change", (e) => { hints = e.target.checked; save(); render(); });
 
   // Your own deal, a card at a time.
   for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) {
